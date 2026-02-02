@@ -777,12 +777,13 @@ function lottery() {
 
     // 确定本次抽取数量
     let perCount;
-    if (leftPrizeCount <= 25) {
-      // 如果剩余奖项小于等于25个，一次抽完
+    let eachCount = getEachCount(currentPrize.type);
+    if (leftPrizeCount <= eachCount) {
+      // 如果剩余奖项小于等于配置数量，一次抽完
       perCount = leftPrizeCount;
     } else {
-      // 如果剩余奖项大于25个，每次抽25个
-      perCount = 25;
+      // 如果剩余奖项大于配置数量，每次抽配置的数量
+      perCount = eachCount;
     }
 
     let eligiblePool = buildEligiblePool(currentPrize.type, {
@@ -880,12 +881,13 @@ function changePrize(isInit = false) {
     luckyCount = 0;
   } else {
     // 确定本次抽取数量
-    if (leftPrizeCount <= 25) {
-      // 如果剩余奖项小于等于25个，一次抽完
+    let eachCount = getEachCount(currentPrize.type);
+    if (leftPrizeCount <= eachCount) {
+      // 如果剩余奖项小于等于配置数量，一次抽完
       luckyCount = (luckys ? luckys.length : 0) + leftPrizeCount;
     } else {
-      // 如果剩余奖项大于25个，每次抽25个
-      luckyCount = (luckys ? luckys.length : 0) + 25;
+      // 如果剩余奖项大于配置数量，每次抽配置的数量
+      luckyCount = (luckys ? luckys.length : 0) + eachCount;
     }
   }
 
@@ -962,6 +964,23 @@ function buildEligiblePool(prizeType, options = {}) {
     pool.push(includeIndex ? { user, leftIndex: index } : user);
   });
   return pool;
+}
+
+/**
+ * 获取指定奖项每次抽取的数量
+ * EACH_COUNT 配置格式: { [prizeType]: number }
+ * 如果未配置则使用默认值 25
+ */
+function getEachCount(prizeType) {
+  const DEFAULT_EACH_COUNT = 25;
+  if (!EACH_COUNT || typeof EACH_COUNT !== 'object') {
+    return DEFAULT_EACH_COUNT;
+  }
+  let count = EACH_COUNT[prizeType];
+  if (typeof count === 'number' && count > 0) {
+    return count;
+  }
+  return DEFAULT_EACH_COUNT;
 }
 
 /**

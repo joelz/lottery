@@ -43,10 +43,10 @@ const prizes = [
   },
 ];
 
-/**
- * 一次抽取的奖品个数与prizes对应
- */
-const EACH_COUNT = [1, 1, 5, 6, 7, 8];
+const EACH_COUNT = {
+  4: 10,
+  3: 8
+};
 
 /**
  * 指定奖项需要排除的人员（按工号/唯一 ID）列表
