@@ -349,10 +349,14 @@ function bindEvent() {
         rotateObj.stop();
         setTimeout(() => {
           // console.log(currentPrize.count, currentLuckys.length, basicData.luckyUsers[currentPrize.type].length);
-          if (currentPrize && currentPrize.count <= (basicData.luckyUsers[currentPrize.type].length + currentLuckys.length)) {
+          let alreadyLucky = basicData.luckyUsers[currentPrize.type] ? basicData.luckyUsers[currentPrize.type].length : 0;
+          let totalAfterThis = alreadyLucky + currentLuckys.length;
+          if (currentPrize && currentPrize.count <= totalAfterThis) {
+            // 当前奖项已抽完
             btns.lottery.innerHTML = "准备抽取下一奖项";
           } else {
-            btns.lottery.innerHTML = "开始抽奖";
+            // 当前奖项还有剩余，显示准备抽取下一组
+            btns.lottery.innerHTML = "准备抽取下一组";
           }
         }, 500);
       } else {
@@ -417,6 +421,20 @@ function bindEvent() {
               document.querySelector('#reLottery').style.display = 'none';
             });
             addQipao(`准备抽取下一奖项`);
+          });
+          return;
+        }
+        // 准备抽取下一组（同一奖项的下一批）
+        if (e.target.innerHTML === "准备抽取下一组") {
+          // 保存上一组的抽奖数据
+          saveData().then(res => {
+            resetCard().then(res => {
+              // 将之前的记录置空
+              currentLuckys = [];
+              e.target.innerHTML = '开始抽奖';
+              document.querySelector('#reLottery').style.display = 'none';
+            });
+            addQipao(`准备抽取[${currentPrize.title}]下一组`);
           });
           return;
         }
