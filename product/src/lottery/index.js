@@ -29,6 +29,7 @@ let TOTAL_CARDS,
   },
   prizes,
   EACH_COUNT,
+  CARDS_PER_ROW,
   ROW_COUNT = 7,
   COLUMN_COUNT = 17,
   HIGHLIGHT_CELL = [],
@@ -77,6 +78,11 @@ function initAll() {
       // 获取基础数据
       prizes = data.cfgData.prizes;
       EACH_COUNT = data.cfgData.EACH_COUNT;
+      // CARDS_PER_ROW = data.cfgData.CARDS_PER_ROW;
+      CARDS_PER_ROW = {
+        4: 5,
+        3: 4
+      };
       HIGHLIGHT_CELL = createHighlight();
       basicData.prizes = prizes;
       setPrizes(prizes);
@@ -637,8 +643,11 @@ function selectCard(duration = 600) {
     height = 120,
     locates = [];
 
+  // 获取当前奖项每行显示的卡片数量
+  let cardsPerRow = getCardsPerRow(currentPrize.type);
+
   // Calculate rows and positions
-  let rows = Math.ceil(currentLuckys.length / 5);
+  let rows = Math.ceil(currentLuckys.length / cardsPerRow);
   let totalHeight = (rows - 1) * height;
   
   // Calculate starting Y position to center vertically
@@ -646,15 +655,15 @@ function selectCard(duration = 600) {
   let verticalOffset = 50;
   let startY = totalHeight / 2 + verticalOffset;
 
-  // Generate position for each card, 5 per row
+  // Generate position for each card
   for (let i = 0; i < currentLuckys.length; i++) {
-    let row = Math.floor(i / 5);
-    let col = i % 5;
+    let row = Math.floor(i / cardsPerRow);
+    let col = i % cardsPerRow;
     
     // Calculate cards in current row
-    let cardsInThisRow = (row === Math.floor((currentLuckys.length - 1) / 5)) 
-      ? ((currentLuckys.length - 1) % 5) + 1 
-      : 5;
+    let cardsInThisRow = (row === Math.floor((currentLuckys.length - 1) / cardsPerRow)) 
+      ? ((currentLuckys.length - 1) % cardsPerRow) + 1 
+      : cardsPerRow;
     
     // Center cards in current row
     let startX = ((cardsInThisRow - 1) / 2) * width;
@@ -981,6 +990,23 @@ function getEachCount(prizeType) {
     return count;
   }
   return DEFAULT_EACH_COUNT;
+}
+
+/**
+ * 获取指定奖项中奖者每行显示的数量
+ * CARDS_PER_ROW 配置格式: { [prizeType]: number }
+ * 如果未配置则使用默认值 5
+ */
+function getCardsPerRow(prizeType) {
+  const DEFAULT_CARDS_PER_ROW = 5;
+  if (!CARDS_PER_ROW || typeof CARDS_PER_ROW !== 'object') {
+    return DEFAULT_CARDS_PER_ROW;
+  }
+  let count = CARDS_PER_ROW[prizeType];
+  if (typeof count === 'number' && count > 0) {
+    return count;
+  }
+  return DEFAULT_CARDS_PER_ROW;
 }
 
 /**
