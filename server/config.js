@@ -25,14 +25,14 @@ const prizes = [
     count: 5,
     text: "一等奖",
     title: "",
-    img: ["../img/1-1.jpg", "../img/1-2.png", "../img/1-3.png", "../img/1-4.png"]
+    img: ["../img/1-1.jpg", "../img/1-2.png", "../img/1-3.png", "../img/1-4.jpg"]
   },
   {
     type: 3,
     count: 16,
     text: "二等奖",
     title: "",
-    img: ["../img/2-1.png", "../img/2-2.png"]
+    img: ["../img/2-1.jpg", "../img/2-2.jpg"]
   },
   {
     type: 4,
