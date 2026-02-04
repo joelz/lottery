@@ -16,6 +16,13 @@ const prizes = [
   {
     type: 1,
     count: 1,
+    text: "惊喜奖",
+    title: "",
+    img: []
+  },
+  {
+    type: 5,
+    count: 1,
     text: "特等奖",
     title: "",
     img: ["../img/0-1.png"]
