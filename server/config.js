@@ -23,28 +23,28 @@ const prizes = [
   {
     type: 5,
     count: 1,
-    text: "特等奖",
+    text: "一等奖",
     title: "",
     img: ["../img/0-1.png"]
   },
   {
     type: 2,
     count: 5,
-    text: "一等奖",
+    text: "二等奖",
     title: "",
     img: ["../img/1-1.jpg", "../img/1-2.png", "../img/1-3.png", "../img/1-4.jpg"]
   },
   {
     type: 3,
     count: 16,
-    text: "二等奖",
+    text: "三等奖",
     title: "",
     img: ["../img/2-1.jpg", "../img/2-2.jpg"]
   },
   {
     type: 4,
     count: 20,
-    text: "三等奖",
+    text: "奇妙奖",
     title: "",
     img: ["../img/3-1.png", "../img/3-2.png", "../img/3-3.png", "../img/3-4.png"]
   },
