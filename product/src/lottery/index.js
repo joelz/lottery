@@ -27,6 +27,13 @@ let TOTAL_CARDS,
     cancel: document.querySelector("#redrawCancel"),
     error: document.querySelector("#redrawError")
   },
+  surprise = {
+    modal: document.querySelector("#surpriseModal"),
+    input: document.querySelector("#surpriseCountInput"),
+    confirm: document.querySelector("#surpriseConfirm"),
+    cancel: document.querySelector("#surpriseCancel"),
+    error: document.querySelector("#surpriseError")
+  },
   prizes,
   EACH_COUNT,
   CARDS_PER_ROW,
@@ -51,6 +58,7 @@ let rotateObj;
 let selectedCardIndex = [],
   rotate = false,
   isRedrawOpen = false,
+  isSurpriseOpen = false,
   basicData = {
     prizes: [], //奖品信息
     users: [], //所有人员
@@ -330,9 +338,137 @@ function bindRedrawEvent() {
       toggleRedrawModal(false);
       return;
     }
+    if (isSurpriseOpen) {
+      return;
+    }
     if (e.code === "KeyR" && e.shiftKey && !isRedrawOpen) {
       e.preventDefault();
       openRedrawPrompt();
+    }
+  });
+}
+
+function findSurprisePrize() {
+  if (!basicData.prizes || !basicData.prizes.length) {
+    return null;
+  }
+  return (
+    basicData.prizes.find(item => item && item.text === "惊喜奖") || null
+  );
+}
+
+function toggleSurpriseModal(show) {
+  if (!surprise.modal) {
+    return;
+  }
+  isSurpriseOpen = !!show;
+  surprise.modal.classList[show ? "remove" : "add"]("none");
+  if (show) {
+    let prize = findSurprisePrize();
+    surprise.input.value = prize ? prize.count : "";
+    surprise.error.textContent = "";
+    surprise.input.focus();
+    surprise.input.select();
+  }
+}
+
+function openSurprisePrompt() {
+  if (isLotting) {
+    addQipao("正在抽奖，请稍后再设置惊喜奖。");
+    return;
+  }
+  if (isRedrawOpen || isSurpriseOpen) {
+    return;
+  }
+  if (!basicData.prizes || !basicData.prizes.length) {
+    addQipao("抽奖数据尚未加载完成。");
+    return;
+  }
+  if (!findSurprisePrize()) {
+    addQipao("未找到惊喜奖。");
+    return;
+  }
+  toggleSurpriseModal(true);
+}
+
+function updateSurprisePrizeView(prize) {
+  let luckyCount = (basicData.luckyUsers[prize.type] || []).length;
+  let left = prize.count - luckyCount;
+  left = left < 0 ? 0 : left;
+  let textEl = document.querySelector(`#prize-count-${prize.type}`);
+  let barEl = document.querySelector(`#prize-bar-${prize.type}`);
+  if (textEl) {
+    textEl.textContent = left + "/" + prize.count;
+  }
+  if (barEl) {
+    let percent = prize.count ? left / prize.count : 0;
+    barEl.style.width = percent * 100 + "%";
+  }
+  if (currentPrize && currentPrize.type === prize.type) {
+    setPrizeData(currentPrizeIndex, luckyCount);
+  }
+}
+
+function handleSurpriseSubmit() {
+  let prize = findSurprisePrize();
+  if (!prize) {
+    return;
+  }
+  let value = Number(surprise.input.value);
+  if (!Number.isInteger(value) || value <= 0) {
+    surprise.error.textContent = "请输入大于0的整数";
+    surprise.input.focus();
+    return;
+  }
+  let luckyCount = (basicData.luckyUsers[prize.type] || []).length;
+  if (value < luckyCount) {
+    surprise.error.textContent = `不能少于已中奖人数 ${luckyCount}`;
+    surprise.input.focus();
+    return;
+  }
+
+  prize.count = value;
+  updateSurprisePrizeView(prize);
+  addQipao(`已将[${prize.text}]数量设置为 ${value} 个。`);
+  toggleSurpriseModal(false);
+}
+
+function bindSurpriseEvent() {
+  if (!surprise.modal) {
+    return;
+  }
+
+  surprise.confirm &&
+    surprise.confirm.addEventListener("click", () => {
+      handleSurpriseSubmit();
+    });
+
+  surprise.cancel &&
+    surprise.cancel.addEventListener("click", () => {
+      toggleSurpriseModal(false);
+    });
+
+  surprise.input &&
+    surprise.input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        handleSurpriseSubmit();
+      }
+      if (e.key === "Escape") {
+        toggleSurpriseModal(false);
+      }
+    });
+
+  window.addEventListener("keydown", e => {
+    if (isSurpriseOpen && e.key === "Escape") {
+      toggleSurpriseModal(false);
+      return;
+    }
+    if (isRedrawOpen || isSurpriseOpen) {
+      return;
+    }
+    if (e.code === "KeyJ" && e.shiftKey) {
+      e.preventDefault();
+      openSurprisePrompt();
     }
   });
 }
@@ -483,6 +619,7 @@ function bindEvent() {
   window.addEventListener("resize", onWindowResize, false);
 
   bindRedrawEvent();
+  bindSurpriseEvent();
 }
 
 function switchScreen(type) {

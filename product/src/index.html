@@ -65,5 +65,28 @@
         <div class="redraw-modal__hint">快捷键：Shift + R</div>
       </div>
     </div>
+
+    <div id="surpriseModal" class="redraw-modal none">
+      <div class="redraw-modal__content">
+        <div class="redraw-modal__title">设置惊喜奖数量</div>
+        <div class="redraw-modal__field">
+          <label for="surpriseCountInput">惊喜奖个数</label>
+          <input
+            id="surpriseCountInput"
+            type="number"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            placeholder="请输入惊喜奖个数"
+          />
+        </div>
+        <div id="surpriseError" class="redraw-modal__error"></div>
+        <div class="redraw-modal__actions">
+          <button id="surpriseConfirm">确认</button>
+          <button id="surpriseCancel">取消</button>
+        </div>
+        <div class="redraw-modal__hint">快捷键：Shift + J</div>
+      </div>
+    </div>
   </body>
 </html>
