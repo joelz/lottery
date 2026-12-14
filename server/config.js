@@ -36,14 +36,14 @@ const prizes = [
   },
   {
     type: 3,
-    count: 12,
+    count: 16,
     text: "三等奖",
     title: "",
     img: ["../img/2-1.jpg", "../img/2-2.jpg"]
   },
   {
     type: 4,
-    count: 24,
+    count: 20,
     text: "幸运奖",
     title: "",
     img: ["../img/3-1.png", "../img/3-2.png", "../img/3-3.png", "../img/3-4.png"]
@@ -51,8 +51,8 @@ const prizes = [
 ];
 
 const EACH_COUNT = {
-  4: 12,
-  3: 6
+  4: 10,
+  3: 8
 };
 
 /**
